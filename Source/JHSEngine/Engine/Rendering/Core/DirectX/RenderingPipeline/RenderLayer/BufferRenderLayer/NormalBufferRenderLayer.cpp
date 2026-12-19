@@ -21,7 +21,7 @@ void FNormalBufferRenderLayer::BuildShader()
     std::vector<D3D_SHADER_MACRO> d3DShaderMacro;
     ShaderType::ToD3DShaderMacro(shaderMacros, d3DShaderMacro);
     
-    std:: wstring shaderPath = BuildShadersPaths(L"Unlit");
+    std:: wstring shaderPath = BuildShadersPaths(L"GBufferGen");
     vertexShader.BuildShaders(
         shaderPath,
         "VertexShaderUnlit",
