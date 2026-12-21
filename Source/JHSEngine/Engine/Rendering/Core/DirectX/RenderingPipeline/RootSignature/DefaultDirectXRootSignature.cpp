@@ -1,23 +1,23 @@
-﻿#include "DirectXRootSignature.h"
+#include "DefaultDirectXRootSignature.h"
 
-FDirectXRootSignature::FDirectXRootSignature()
+FDefaultDirectXRootSignature::FDefaultDirectXRootSignature()
 {
 }
 
-void FDirectXRootSignature::PreDraw(float deltaTime)
+void FDefaultDirectXRootSignature::PreDraw(float deltaTime)
 {
-    GetGraphicsCommandList()->SetGraphicsRootSignature(GetRootSignature());
+    Super::PreDraw(deltaTime);
 }
 
-void FDirectXRootSignature::Draw(float deltaTime)
-{
-}
-
-void FDirectXRootSignature::PostDraw(float deltaTime)
+void FDefaultDirectXRootSignature::Draw(float deltaTime)
 {
 }
 
-void FDirectXRootSignature::BuildRootSignature(UINT inTextureNum, UINT inTextureCubemapNum)
+void FDefaultDirectXRootSignature::PostDraw(float deltaTime)
+{
+}
+
+void FDefaultDirectXRootSignature::BuildRootSignature(UINT inTextureNum, UINT inTextureCubemapNum)
 {
 
     //构建根签名

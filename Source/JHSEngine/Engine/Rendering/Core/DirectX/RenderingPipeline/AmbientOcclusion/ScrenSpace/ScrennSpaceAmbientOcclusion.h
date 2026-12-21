@@ -1,5 +1,7 @@
 #include "../../../../../../Interface/DirectXDeviceInterface.h"
 #include "../../RenderBuffer/NormalBuffer.h"
+#include "../../RenderBuffer/AmbientBuffer.h"
+#include "../../RootSignature/SSAODirectXRootSignature.h"
 
 struct FScreenSpaceAmbientOcclusion
     : public IDirectXDeviceInterface_Struct
@@ -19,6 +21,8 @@ public:
     virtual void BuildDescriptors();
     
 protected:
+    FSSAODirectXRootSignature ssaoRootSignature;
     FNormalBuffer normalBuffer;
+    FAmbientBuffer ambientBuffer;
     
 };

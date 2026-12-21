@@ -3,7 +3,7 @@
 #include "Geometry/GeometryMap.h"
 #include "../../../../Shader/Core/Shader.h"
 #include "PipelineState/DirectXPipelineState.h"
-#include "RootSignature/DirectXRootSignature.h"
+#include "RootSignature/DefaultDirectXRootSignature.h"
 #include "../../../../Core/Viewport/ViewportInfo.h"
 #include "AmbientOcclusion/ScrenSpace/ScrennSpaceAmbientOcclusion.h"
 #include "DynamicMap/Cubemap/DynamicReflectionCubeMap.h"
@@ -37,7 +37,7 @@ protected:
     FRenderLayerManager renderLayerManager;
 
     FDirectXPipelineState directXPipelineState;
-    FDirectXRootSignature rootSignature;
+    FDefaultDirectXRootSignature rootSignature;
     
     FDynamicReflectionCubeMap dynamicCubeMap;
     FIMGUIPipeline uiPipeline;
