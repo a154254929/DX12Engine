@@ -2,6 +2,7 @@
 #include "../../RenderBuffer/NormalBuffer.h"
 #include "../../RenderBuffer/AmbientBuffer.h"
 #include "../../RootSignature/SSAODirectXRootSignature.h"
+#include "Engine/Rendering/Core/DirectX/RenderingPipeline/ConstantBuffer/ConstantBufferView.h"
 
 struct FScreenSpaceAmbientOcclusion
     : public IDirectXDeviceInterface_Struct
@@ -18,11 +19,17 @@ public:
     virtual void Draw(float deltaTime);
     virtual void UpdateCalculations(float deltaTime, const FViewportInfo& inViewportInfo);
     
-    virtual void BuildDescriptors();
+    void UpdateSSAOConstantBuffer(float deltaTime, const FViewportInfo& inViewportInfo);
     
+    void BuildDescriptors();
+    
+    virtual void Build();
+    
+    void BuildSSAOConstantBuffer();
 protected:
     FSSAODirectXRootSignature ssaoRootSignature;
     FNormalBuffer normalBuffer;
     FAmbientBuffer ambientBuffer;
     
+    FConstantBufferView ssaoConstantBufferView;
 };

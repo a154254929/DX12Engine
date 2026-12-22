@@ -1,5 +1,8 @@
 #include "ScrennSpaceAmbientOcclusion.h"
 
+#include "SSAOType.h"
+#include "Engine/Core/Viewport/ViewportInfo.h"
+
 void FScreenSpaceAmbientOcclusion::Init(
     FGeometryMap* inGeometryMap,
     FDirectXPipelineState* inDirectXPipelineState,
@@ -8,7 +11,6 @@ void FScreenSpaceAmbientOcclusion::Init(
 {
     normalBuffer.Init(inGeometryMap, inDirectXPipelineState, inRenderLayerManager);
     ambientBuffer.Init(inGeometryMap, inDirectXPipelineState, inRenderLayerManager);
-    ssaoRootSignature.BuildRootSignature();
 }
 
 void FScreenSpaceAmbientOcclusion::Init(int inWidth, int inHeight)
@@ -27,6 +29,31 @@ void FScreenSpaceAmbientOcclusion::UpdateCalculations(float deltaTime, const FVi
 {
     normalBuffer.UpdateCalculations(deltaTime, inViewportInfo);
     ambientBuffer.UpdateCalculations(deltaTime, inViewportInfo);
+    
+    UpdateSSAOConstantBuffer(deltaTime, inViewportInfo);
+}
+
+void FScreenSpaceAmbientOcclusion::UpdateSSAOConstantBuffer(float deltaTime, const FViewportInfo& inViewportInfo)
+{
+    FSSAOConstantBuffer ssaoConstantBuffer;
+    
+    ssaoConstantBuffer.projectionMatrix = inViewportInfo.projectMatrix;
+    
+    XMMATRIX projectMatrixRTX = XMLoadFloat4x4(&inViewportInfo.projectMatrix);
+    XMVECTOR projectDeterminant = XMMatrixDeterminant(projectMatrixRTX);
+    XMMATRIX inversiveProjectionMatrix = XMMatrixInverse(&projectDeterminant, projectMatrixRTX);
+    XMStoreFloat4x4(&ssaoConstantBuffer.inverseProjectionMatrix, XMMatrixTranspose(inversiveProjectionMatrix));
+    
+    XMMATRIX halfLambertMatrix(
+        0.5f, 0.0f, 0.0f, 0.0f,
+        0.0f, -0.5f, 0.0f, 0.0f,
+        0.0f, 0.00f, 1.0f, 0.0f,
+        0.5f, 0.5f, 0.0f, 1.0f
+    );
+    XMMATRIX texProjectionMatrix = XMMatrixMultiply(projectMatrixRTX, halfLambertMatrix);
+    XMStoreFloat4x4(&ssaoConstantBuffer.texprojectionMatrix, XMMatrixTranspose(texProjectionMatrix));
+    
+    ssaoConstantBufferView.Update(0, &ssaoConstantBuffer);
 }
 
 void FScreenSpaceAmbientOcclusion::BuildDescriptors()
@@ -40,4 +67,20 @@ void FScreenSpaceAmbientOcclusion::BuildDescriptors()
     ambientBuffer.BuildRenderTargetRTV();
     ambientBuffer.BuildSRVDescriptors();
     ambientBuffer.BuildRTVDescriptors();
+}
+
+void FScreenSpaceAmbientOcclusion::Build()
+{
+    ssaoRootSignature.BuildRootSignature();
+    
+    BuildSSAOConstantBuffer();
+}
+
+void FScreenSpaceAmbientOcclusion::BuildSSAOConstantBuffer()
+{
+    ssaoConstantBufferView.CreateConstant(
+        sizeof(FSSAOConstantBuffer),
+        0,
+        0
+    );
 }
