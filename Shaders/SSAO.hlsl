@@ -29,7 +29,7 @@ struct Attribute
     float2 uv : TEXCOORD;
 };
 
-Attribute VertexShaderUnlit(uint vertexID : SV_VertexID)
+Attribute VertexShaderSSAO(uint vertexID : SV_VertexID)
 {
     Attribute output = (Attribute)0;
     
@@ -43,7 +43,7 @@ Attribute VertexShaderUnlit(uint vertexID : SV_VertexID)
     return output;
 }
 
-float4 PixelShaderUnlit(Attribute input) : SV_TARGET
+float4 PixelShaderSSAO(Attribute input) : SV_TARGET
 {
     float3 normal = normalize(NormalBuffer.SampleLevel(NormalBuffer_Sampler, input.uv, 0.0f).xyz * 2.0f - 1.0f);
     float3 viewPosition = input.viewPosition;

@@ -149,6 +149,11 @@ void FRenderLayer::BuildPSO()
     
     //构建PSO
     directXPipelineState->BuildParam();
+    
+    if (buildPSODelegate.IsBound())
+    {
+        buildPSODelegate.Execute(directXPipelineState->GetGPSDesc());
+    }
 }
 
 void FRenderLayer::UpdateCalculations(float deltaTime, const FViewportInfo viewportInfo)

@@ -1,7 +1,14 @@
 #include "ScrennSpaceAmbientOcclusion.h"
 
 #include "SSAOType.h"
+#include "Engine/Component/Mesh/Core/MeshComponentType.h"
 #include "Engine/Core/Viewport/ViewportInfo.h"
+#include "Engine/Rendering/Core/DirectX/RenderingPipeline/RenderLayer/RenderLayerManager.h"
+
+FScreenSpaceAmbientOcclusion::FScreenSpaceAmbientOcclusion()
+{
+    renderLayerManager = NULL;
+}
 
 void FScreenSpaceAmbientOcclusion::Init(
     FGeometryMap* inGeometryMap,
@@ -11,6 +18,7 @@ void FScreenSpaceAmbientOcclusion::Init(
 {
     normalBuffer.Init(inGeometryMap, inDirectXPipelineState, inRenderLayerManager);
     ambientBuffer.Init(inGeometryMap, inDirectXPipelineState, inRenderLayerManager);
+    renderLayerManager = inRenderLayerManager;
 }
 
 void FScreenSpaceAmbientOcclusion::Init(int inWidth, int inHeight)
@@ -74,6 +82,27 @@ void FScreenSpaceAmbientOcclusion::Build()
     ssaoRootSignature.BuildRootSignature();
     
     BuildSSAOConstantBuffer();
+    
+    BindBuildPSO();
+}
+
+void FScreenSpaceAmbientOcclusion::BindBuildPSO()
+{
+    if (renderLayerManager != NULL)
+    {
+        if (std::shared_ptr<FRenderLayer> renderLayer = renderLayerManager->FindByRenderLayer(EMeshRenderLayerType::RENDERLAYER_SSAO))
+        {
+            renderLayer->buildPSODelegate.Bind(
+                this,
+                &FScreenSpaceAmbientOcclusion::BuildPSO
+            );
+        }
+    }
+}
+
+void FScreenSpaceAmbientOcclusion::BuildPSO(D3D12_GRAPHICS_PIPELINE_STATE_DESC& outPSODesc)
+{
+    outPSODesc.pRootSignature = ssaoRootSignature.GetRootSignature();
 }
 
 void FScreenSpaceAmbientOcclusion::BuildSSAOConstantBuffer()

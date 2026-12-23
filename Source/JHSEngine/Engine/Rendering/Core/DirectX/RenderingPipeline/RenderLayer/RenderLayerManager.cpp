@@ -8,6 +8,7 @@
 #include "RenderLayers/OpaqueShadowRenderLayer.h"
 #include "../../../../../Core/Viewport/ViewportInfo.h"
 #include "BufferRenderLayer/NormalBufferRenderLayer.h"
+#include "RenderLayers/SSAORenderLayer.h"
 #include "Engine/Component/Mesh/Core/MeshComponent.h"
 #include "Engine/Component/Mesh/Core/MeshComponentType.h"
 #include "Engine/Core/World.h"
@@ -38,6 +39,7 @@ FRenderLayerManager::FRenderLayerManager()
     CreateRenderLayer<FOperationHandleRotPlaneRenderLayer>();
 #endif
     CreateRenderLayer<FNormalBufferRenderLayer>();
+    CreateRenderLayer<FSSAORenderLayer>();
 }
 
 FRenderLayerManager::~FRenderLayerManager()

@@ -8,10 +8,17 @@
 class FGeometryMap;
 struct FDirectXPipelineState;
 class FViewportInfo;
+
+DEFINITION_SIMPLE_SINGLE_DELEGATE(FBuildPSODelegate, void, D3D12_GRAPHICS_PIPELINE_STATE_DESC&);
+
 class FRenderLayer : public IDirectXDeviceInterface, public std::enable_shared_from_this<FRenderLayer>
 {
     friend class FGeometry;
     friend class FGeometryMap;
+    
+public:
+    FBuildPSODelegate buildPSODelegate;
+    
 public:
     FRenderLayer();
     

@@ -4,10 +4,14 @@
 #include "../../RootSignature/SSAODirectXRootSignature.h"
 #include "Engine/Rendering/Core/DirectX/RenderingPipeline/ConstantBuffer/ConstantBufferView.h"
 
+class FRenderLayer;
+
 struct FScreenSpaceAmbientOcclusion
     : public IDirectXDeviceInterface_Struct
 {
 public:
+    FScreenSpaceAmbientOcclusion();
+    
     virtual void Init(
         FGeometryMap* inGeometryMap,
         FDirectXPipelineState* inDirectXPipelineState,
@@ -25,6 +29,10 @@ public:
     
     virtual void Build();
     
+    void BindBuildPSO();
+    
+    void BuildPSO(D3D12_GRAPHICS_PIPELINE_STATE_DESC& outPSODesc);
+    
     void BuildSSAOConstantBuffer();
 protected:
     FSSAODirectXRootSignature ssaoRootSignature;
@@ -32,4 +40,7 @@ protected:
     FAmbientBuffer ambientBuffer;
     
     FConstantBufferView ssaoConstantBufferView;
+    
+protected:
+    FRenderLayerManager* renderLayerManager;
 };

@@ -18,6 +18,7 @@ enum EPipelineState
     OperationHandleRotPlane,
     
     NormalBuffer = 20,
+    SSAO = 21,
 };
 
 enum ERenderingConditions
