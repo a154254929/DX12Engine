@@ -32,6 +32,7 @@ public:
 public:
     template<class T>
     void CreateRenderTarget();
+    std::shared_ptr<FRenderTarget> GetRenderTarget() const {return renderTarget;}
 
 protected:
     std::shared_ptr<FRenderTarget> renderTarget;

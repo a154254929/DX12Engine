@@ -37,7 +37,9 @@ void FNormalBuffer::Draw(float deltaTime)
             renderTarget->GetRenderTaget(),
             D3D12_RESOURCE_STATE_GENERIC_READ,
             D3D12_RESOURCE_STATE_RENDER_TARGET
-            );
+        );
+        
+        GetGraphicsCommandList()->ResourceBarrier(1, &resourceBarrierPresent);
         
         auto depthStencilView = GetDSVHeap()->GetCPUDescriptorHandleForHeapStart();
         const float defaultClearColor[4] = { 0.0f, 0.0f, 1.0f, 0.0f };
@@ -78,6 +80,7 @@ void FNormalBuffer::Draw(float deltaTime)
             D3D12_RESOURCE_STATE_RENDER_TARGET,
             D3D12_RESOURCE_STATE_GENERIC_READ
         );
+        GetGraphicsCommandList()->ResourceBarrier(1, &resourceBarrierPresentRenderTarget);
     }
 }
 

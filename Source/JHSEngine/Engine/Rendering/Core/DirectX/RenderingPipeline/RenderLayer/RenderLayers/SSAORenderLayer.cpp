@@ -10,7 +10,11 @@ FSSAORenderLayer::FSSAORenderLayer()
 void FSSAORenderLayer::Draw(float deltaTime)
 {
     ResetPSO();
-    Super::Draw(deltaTime);
+    
+    GetGraphicsCommandList()->IASetVertexBuffers(0, 0, nullptr);
+    GetGraphicsCommandList()->IASetIndexBuffer(nullptr);
+    GetGraphicsCommandList()->IASetPrimitiveTopology(D3D_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
+    GetGraphicsCommandList()->DrawInstanced(6, 1, 0, 0);
 }
 
 void FSSAORenderLayer::BuildShader()

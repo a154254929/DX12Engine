@@ -4,6 +4,7 @@
 #include "Engine/Component/Mesh/Core/MeshComponentType.h"
 #include "Engine/Core/Viewport/ViewportInfo.h"
 #include "Engine/Rendering/Core/DirectX/RenderingPipeline/RenderLayer/RenderLayerManager.h"
+#include "../../RenderTarget/BufferRenderTarget.h"
 
 FScreenSpaceAmbientOcclusion::FScreenSpaceAmbientOcclusion()
 {
@@ -31,6 +32,59 @@ void FScreenSpaceAmbientOcclusion::Draw(float deltaTime)
 {
     normalBuffer.Draw(deltaTime);
     ambientBuffer.Draw(deltaTime);
+    
+    GetGraphicsCommandList()->SetGraphicsRootSignature(ssaoRootSignature.GetRootSignature());
+    
+    if (auto bufferRenderTarget = dynamic_cast<FBufferRenderTarget*>(ambientBuffer.GetRenderTarget().get()))
+    {
+        auto renderTargetViewport = bufferRenderTarget->GetViewport();
+        auto renderTargetScissorRect = bufferRenderTarget->GetScissorRect();
+        
+        GetGraphicsCommandList()->RSSetViewports(1, &renderTargetViewport);
+        GetGraphicsCommandList()->RSSetScissorRects(1, &renderTargetScissorRect);
+        
+        //指向那个资源 转换状态
+        CD3DX12_RESOURCE_BARRIER resourceBarrierPresent = CD3DX12_RESOURCE_BARRIER::Transition(
+            bufferRenderTarget->GetRenderTaget(),
+            D3D12_RESOURCE_STATE_GENERIC_READ,
+            D3D12_RESOURCE_STATE_RENDER_TARGET
+        );
+        GetGraphicsCommandList()->ResourceBarrier(1, &resourceBarrierPresent);
+        
+        const float defaultClearColor[4] = { 1.0f, 1.0f, 1.0f, 1.0f };
+        GetGraphicsCommandList()->ClearRenderTargetView(
+            bufferRenderTarget->GetCPURenderTargetView(),
+            defaultClearColor,
+            0,
+            nullptr
+        );
+        
+        GetGraphicsCommandList()->OMSetRenderTargets(
+            1,
+            &bufferRenderTarget->GetCPURenderTargetView(),
+            true,
+            nullptr
+        );
+        
+        GetGraphicsCommandList()->SetGraphicsRootConstantBufferView(
+            0,
+            ssaoConstantBufferView.GetBuffer()->GetGPUVirtualAddress()
+        );
+        
+        if (std::shared_ptr<FRenderTarget> normalRenderTarget = normalBuffer.GetRenderTarget())
+        {
+            GetGraphicsCommandList()->SetGraphicsRootDescriptorTable(1, normalRenderTarget->GetGPUSRVOffset());
+        }
+        renderLayerManager->Draw(EMeshRenderLayerType::RENDERLAYER_SSAO, deltaTime);
+        
+        //指向那个资源 转换其状态
+        CD3DX12_RESOURCE_BARRIER resourceBarrierPresentRenderTarget = CD3DX12_RESOURCE_BARRIER::Transition(
+            bufferRenderTarget->GetRenderTaget(),
+            D3D12_RESOURCE_STATE_RENDER_TARGET,
+            D3D12_RESOURCE_STATE_GENERIC_READ
+        );
+        GetGraphicsCommandList()->ResourceBarrier(1, &resourceBarrierPresentRenderTarget);
+    }
 }
 
 void FScreenSpaceAmbientOcclusion::UpdateCalculations(float deltaTime, const FViewportInfo& inViewportInfo)
