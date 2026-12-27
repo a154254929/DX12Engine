@@ -143,6 +143,10 @@ void FRenderingPipeline::BuildPipeline()
     //构建PSO参数
     //directXPipelineState.BuildParam();
     
+    ssao.Build();
+    
+    directXPipelineState.SaveGPSDescAsDefault();
+    
     //通过层级构建PSO
     renderLayerManager.BuildPSO();
 }

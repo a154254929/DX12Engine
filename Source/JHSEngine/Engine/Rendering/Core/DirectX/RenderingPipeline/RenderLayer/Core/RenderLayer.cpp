@@ -145,10 +145,10 @@ void FRenderLayer::FindObjDraw(float deltaTime, const CMeshComponent* inMeshComp
 
 void FRenderLayer::BuildPSO()
 {
-    BuildShader();
-    
     //构建PSO
     directXPipelineState->BuildParam();
+    
+    BuildShader();
     
     if (buildPSODelegate.IsBound())
     {

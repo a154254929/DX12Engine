@@ -86,6 +86,28 @@ void FNormalBuffer::Draw(float deltaTime)
 
 void FNormalBuffer::BuildDescriptors()
 {
+    D3D12_CPU_DESCRIPTOR_HANDLE cpuRTVDesAddr = geometryMap->GetHeap()->GetCPUDescriptorHandleForHeapStart();
+    D3D12_GPU_DESCRIPTOR_HANDLE gpuSRVDesAddr = geometryMap->GetHeap()->GetGPUDescriptorHandleForHeapStart();
+    
+    UINT cbvDescSize = GetDescriptorHandleIncrementSizeByCBV_SRV_UAV();
+    int offset = geometryMap->GetDrawTexture2DResourcesNumber()  //Texture2D
+        + geometryMap->GetDrawTextureCubemapResourcesNumber()    //静态Cubemap
+        + 1                                                      //动态Cubmap
+        + geometryMap->GetDrawShadowMapResourcesNumber()         //shadowmap
+        + 1                                         //shadowCubeMap
+        + 1;                                        //UI
+    
+    renderTarget->GetCPUSRVOffset() = CD3DX12_CPU_DESCRIPTOR_HANDLE(
+        cpuRTVDesAddr,
+        offset,
+        cbvDescSize
+    );
+
+    renderTarget->GetGPUSRVOffset() = CD3DX12_GPU_DESCRIPTOR_HANDLE(
+        gpuSRVDesAddr,
+        offset,
+        cbvDescSize
+    );
 }
 
 void FNormalBuffer::BuildRenderTargetRTV()
@@ -101,6 +123,20 @@ void FNormalBuffer::BuildRenderTargetRTV()
 
 void FNormalBuffer::BuildSRVDescriptors()
 {
+    D3D12_SHADER_RESOURCE_VIEW_DESC srvDesc;
+    srvDesc.Shader4ComponentMapping = D3D12_DEFAULT_SHADER_4_COMPONENT_MAPPING;
+    srvDesc.Format = format;
+    srvDesc.ViewDimension = D3D12_SRV_DIMENSION_TEXTURECUBE;
+    
+    srvDesc.TextureCube.MostDetailedMip = 0;
+    srvDesc.TextureCube.MipLevels = 1;
+    srvDesc.TextureCube.ResourceMinLODClamp = 0;
+    
+    GetD3dDevice()->CreateShaderResourceView(
+        renderTarget->GetRenderTaget(),
+        &srvDesc,
+        renderTarget->GetCPUSRVOffset()
+    );
 }
 
 void FNormalBuffer::BuildRTVDescriptors()

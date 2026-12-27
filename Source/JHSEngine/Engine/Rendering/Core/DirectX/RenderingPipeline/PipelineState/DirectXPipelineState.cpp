@@ -56,26 +56,7 @@ void FDirectXPipelineState::BindShader(const FShader& inVertextShader, const FSh
 
 void FDirectXPipelineState::BuildParam()
 {
-
-    //配置光栅化状态
-    gpsDesc.RasterizerState = CD3DX12_RASTERIZER_DESC(D3D12_DEFAULT);
-    gpsDesc.RasterizerState.FillMode = D3D12_FILL_MODE_SOLID;//面方式渲染
-
-    gpsDesc.SampleMask = UINT_MAX;
-
-    gpsDesc.PrimitiveTopologyType = D3D12_PRIMITIVE_TOPOLOGY_TYPE_TRIANGLE;
-    gpsDesc.NumRenderTargets = 1;
-
-    gpsDesc.BlendState = CD3DX12_BLEND_DESC(D3D12_DEFAULT);
-    gpsDesc.DepthStencilState = CD3DX12_DEPTH_STENCIL_DESC(D3D12_DEFAULT);
-
-    gpsDesc.SampleDesc.Count = GetEngine()->GetRenderingEngine()->GetDXGISampleCount();
-    gpsDesc.SampleDesc.Quality = GetEngine()->GetRenderingEngine()->GetDXGISampleQuality();
-
-    //RTV和DSV格式
-    gpsDesc.RTVFormats[0] = GetEngine()->GetRenderingEngine()->GetBackBufferFormat();
-    gpsDesc.DSVFormat = GetEngine()->GetRenderingEngine()->GetDepthStencilBufferFormat();
-    
+    gpsDesc = defaultGPSDesc;
 }
 
 void FDirectXPipelineState::Build(int inPSOType)
@@ -120,6 +101,30 @@ void FDirectXPipelineState::SetRasterizerState(const CD3DX12_RASTERIZER_DESC& in
 void FDirectXPipelineState::SetDepthStencilState(const CD3DX12_DEPTH_STENCIL_DESC& inDepthStencilState)
 {
     gpsDesc.DepthStencilState = inDepthStencilState;
+}
+
+void FDirectXPipelineState::SaveGPSDescAsDefault()
+{
+    //配置光栅化状态
+    gpsDesc.RasterizerState = CD3DX12_RASTERIZER_DESC(D3D12_DEFAULT);
+    gpsDesc.RasterizerState.FillMode = D3D12_FILL_MODE_SOLID;//面方式渲染
+
+    gpsDesc.SampleMask = UINT_MAX;
+
+    gpsDesc.PrimitiveTopologyType = D3D12_PRIMITIVE_TOPOLOGY_TYPE_TRIANGLE;
+    gpsDesc.NumRenderTargets = 1;
+
+    gpsDesc.BlendState = CD3DX12_BLEND_DESC(D3D12_DEFAULT);
+    gpsDesc.DepthStencilState = CD3DX12_DEPTH_STENCIL_DESC(D3D12_DEFAULT);
+
+    gpsDesc.SampleDesc.Count = GetEngine()->GetRenderingEngine()->GetDXGISampleCount();
+    gpsDesc.SampleDesc.Quality = GetEngine()->GetRenderingEngine()->GetDXGISampleQuality();
+
+    //RTV和DSV格式
+    gpsDesc.RTVFormats[0] = GetEngine()->GetRenderingEngine()->GetBackBufferFormat();
+    gpsDesc.DSVFormat = GetEngine()->GetRenderingEngine()->GetDepthStencilBufferFormat();
+
+    defaultGPSDesc = gpsDesc;
 }
 
 void FDirectXPipelineState::CaptureKeyboardKeys()

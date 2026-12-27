@@ -2,7 +2,6 @@
 SamplerState Point_Sampler : register(s0);
 SamplerState Anisotropic_Sampler : register(s1);
 SamplerComparisonState Shadow_Sampler : register(s2);
-SamplerState PointClamp_Sampler : register(s3);
 
 Texture2D NormalBuffer : register(t1);
 
@@ -45,7 +44,7 @@ Attribute VertexShaderSSAO(uint vertexID : SV_VertexID)
 
 float4 PixelShaderSSAO(Attribute input) : SV_TARGET
 {
-    float3 normal = normalize(NormalBuffer.SampleLevel(NormalBuffer_Sampler, input.uv, 0.0f).xyz * 2.0f - 1.0f);
+    float3 normal = normalize(NormalBuffer.SampleLevel(Point_Sampler, input.uv, 0.0f).xyz * 2.0f - 1.0f);
     float3 viewPosition = input.viewPosition;
     
     return float4(1.0f, 1.0f, 1.0f, 1.0f);

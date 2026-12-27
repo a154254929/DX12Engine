@@ -50,6 +50,8 @@ public:
     
     void SetDepthStencilState(const CD3DX12_DEPTH_STENCIL_DESC& inDepthStencilState);
 
+    //储存当前设置位默认
+    void SaveGPSDescAsDefault();
 private:
     //按键捕获
     void CaptureKeyboardKeys();
@@ -57,6 +59,7 @@ private:
 private:
     unordered_map<int, ComPtr<ID3D12PipelineState>> PSO;
     D3D12_GRAPHICS_PIPELINE_STATE_DESC gpsDesc;
+    D3D12_GRAPHICS_PIPELINE_STATE_DESC defaultGPSDesc;
 
     EPipelineState pipelineState = EPipelineState::GrayModel;
 };

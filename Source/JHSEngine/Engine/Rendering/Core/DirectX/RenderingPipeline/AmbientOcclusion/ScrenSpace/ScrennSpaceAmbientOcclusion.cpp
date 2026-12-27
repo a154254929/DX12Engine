@@ -33,7 +33,7 @@ void FScreenSpaceAmbientOcclusion::Draw(float deltaTime)
     normalBuffer.Draw(deltaTime);
     ambientBuffer.Draw(deltaTime);
     
-    GetGraphicsCommandList()->SetGraphicsRootSignature(ssaoRootSignature.GetRootSignature());
+    ssaoRootSignature.PreDraw(deltaTime);
     
     if (auto bufferRenderTarget = dynamic_cast<FBufferRenderTarget*>(ambientBuffer.GetRenderTarget().get()))
     {
@@ -163,7 +163,7 @@ void FScreenSpaceAmbientOcclusion::BuildSSAOConstantBuffer()
 {
     ssaoConstantBufferView.CreateConstant(
         sizeof(FSSAOConstantBuffer),
-        0,
+        1,
         0
     );
 }

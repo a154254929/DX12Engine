@@ -4,7 +4,7 @@
 
 FSSAORenderLayer::FSSAORenderLayer()
 {
-    renderPriority = 2450;
+    renderPriority = 2550;
 }
 
 void FSSAORenderLayer::Draw(float deltaTime)
