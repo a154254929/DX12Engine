@@ -21,7 +21,7 @@ void FSSAODirectXRootSignature::BuildRootSignature(UINT inTextureNum, UINT inTex
 {
 
     //构建根签名
-    CD3DX12_ROOT_PARAMETER rootParam[1];
+    CD3DX12_ROOT_PARAMETER rootParam[2];
 
 
     //NormalBuffer srv描述表
@@ -32,17 +32,17 @@ void FSSAODirectXRootSignature::BuildRootSignature(UINT inTextureNum, UINT inTex
         0
     );
 
-    // rootParam[0].InitAsConstantBufferView(0);   
+    rootParam[0].InitAsConstantBufferView(0);   
     
     /***********************贴图************************/
     //shadowCubeMap
-    rootParam[0].InitAsDescriptorTable(1, &descriptorNormalTextureSRV, D3D12_SHADER_VISIBILITY_ALL);
+    rootParam[1].InitAsDescriptorTable(1, &descriptorNormalTextureSRV, D3D12_SHADER_VISIBILITY_ALL);
     
     //构建静态采样
     staticSamplerObject.BuildStaticSample();
 
     CD3DX12_ROOT_SIGNATURE_DESC rootSignatureDesc(
-        1,  //数量
+        2,  //数量
         rootParam,
         staticSamplerObject.GetSize(),    //数量
         staticSamplerObject.GetData(),    //实际指针

@@ -167,6 +167,7 @@ void FRenderingPipeline::PreDraw(float deltaTime)
     geometryMap.DrawShadow(deltaTime);
     
     ssao.Draw(deltaTime);
+    //geometryMap.DrawTexture2D(deltaTime);
 
     //清理主视口
     ClearMainViewportSwapChainCanvas();
