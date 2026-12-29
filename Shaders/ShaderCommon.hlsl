@@ -5,9 +5,10 @@ SamplerState Anisotropic_Sampler : register(s1);
 SamplerComparisonState Shadow_Sampler : register(s2);
 
 Texture2D ShadowMap : register(t1);
-Texture2D Texture2DMap[Texture2DMap_Count] : register(t3);
+Texture2D Texture2DMap[Texture2DMap_Count] : register(t4);
 TextureCube TextureCubeMap[CUBE_MAP_NUM] : register(t0);
 TextureCube ShadowCubeMap[CUBE_MAP_NUM] : register(t2);
+Texture2D SSAOMap : register(t3);
 
 cbuffer ObjectConstBuffer : register(b0) //b0->b14
 {

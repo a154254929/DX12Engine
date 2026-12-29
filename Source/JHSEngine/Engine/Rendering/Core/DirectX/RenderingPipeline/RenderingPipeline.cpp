@@ -23,6 +23,7 @@ bool FRenderingPipeline::FindMeshRenderingData(const size_t& inHash, std::shared
 
 void FRenderingPipeline::UpdateCalculations(float deltaTime, const FViewportInfo viewportInfo)
 {
+    ssao.UpdateCalculations(deltaTime, viewportInfo);
     
     geometryMap.dynamicShadowCubeMap.UpdateCalculations(deltaTime, viewportInfo);
     
@@ -154,20 +155,23 @@ void FRenderingPipeline::BuildPipeline()
 void FRenderingPipeline::PreDraw(float deltaTime)
 {
     directXPipelineState.PreDraw(deltaTime);
-    
+
+    // 为 NormalBuffer、AmbientBuffer 准备
+    rootSignature.PreDraw(deltaTime);
+    geometryMap.PreDraw(deltaTime);  // 绑定描述符堆
+
+    // 内部最后切换到 SSAO 根签名
+    ssao.Draw(deltaTime);
+
+    // 恢复默认根签名
     rootSignature.PreDraw(deltaTime);
     
-    geometryMap.PreDraw(deltaTime);
+    ssao.SSAOSaveToSSAOBuffer();
     
-    //渲染灯光材质贴图等
     geometryMap.Draw(deltaTime);
-    
+
     geometryMap.dynamicShadowCubeMap.PreDraw(deltaTime);
-    
     geometryMap.DrawShadow(deltaTime);
-    
-    ssao.Draw(deltaTime);
-    //geometryMap.DrawTexture2D(deltaTime);
 
     //清理主视口
     ClearMainViewportSwapChainCanvas();

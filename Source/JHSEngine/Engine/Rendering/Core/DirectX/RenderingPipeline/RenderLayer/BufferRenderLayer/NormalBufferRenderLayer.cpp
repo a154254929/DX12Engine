@@ -63,5 +63,5 @@ void FNormalBufferRenderLayer::BuildPSO()
 
 void FNormalBufferRenderLayer::ResetPSO()
 {
-    directXPipelineState->Build(EPipelineState::NormalBuffer);
+    directXPipelineState->ResetPSO(EPipelineState::NormalBuffer);
 }

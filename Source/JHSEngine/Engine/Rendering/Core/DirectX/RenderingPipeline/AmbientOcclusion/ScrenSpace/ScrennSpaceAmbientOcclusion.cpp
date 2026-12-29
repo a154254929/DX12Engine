@@ -167,3 +167,11 @@ void FScreenSpaceAmbientOcclusion::BuildSSAOConstantBuffer()
         0
     );
 }
+
+void FScreenSpaceAmbientOcclusion::SSAOSaveToSSAOBuffer()
+{
+    GetGraphicsCommandList()->SetGraphicsRootDescriptorTable(
+        9,
+        normalBuffer.GetRenderTarget()->GetGPUSRVOffset()
+    );
+}

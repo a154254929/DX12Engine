@@ -34,6 +34,8 @@ public:
     void BuildPSO(D3D12_GRAPHICS_PIPELINE_STATE_DESC& outPSODesc);
     
     void BuildSSAOConstantBuffer();
+    
+    void SSAOSaveToSSAOBuffer();
 protected:
     FSSAODirectXRootSignature ssaoRootSignature;
     FNormalBuffer normalBuffer;

@@ -51,7 +51,8 @@ float4 PixelShaderUnlit(Attribute input) : SV_TARGET
     
     if (materialConst.MaterialType == 101) //ShadowMap
     {
-        return ShadowMap.Sample(Point_Sampler, input.uv).r;
+        //return ShadowMap.Sample(Point_Sampler, input.uv).r;
+        return SSAOMap.Sample(Point_Sampler, input.uv).r;
     }
 
     //BaseColor
