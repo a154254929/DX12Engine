@@ -1,3 +1,5 @@
+#ifndef AO_COMMON_HLSL
+#define AO_COMMON_HLSL
 #ifndef SAMPLER_VOLUME_NUM
 #define SAMPLER_VOLUME_NUM 14
 #endif
@@ -24,3 +26,4 @@ cbuffer CBufferSSAOView : register(b0)
     
     float4 SampleVolumeBuffer[SAMPLER_VOLUME_NUM];
 }
+#endif

@@ -1,4 +1,5 @@
-#include "SSAOCommon.hlsl"
+#include "AOCommon.hlsl"
+#include "AOFunctionLibrary.hlsl"
 
 static const float2 textureCoordinatex[6] = {
     float2(0.0f, 1.0f),
@@ -33,12 +34,42 @@ Attribute VertexShaderSSAO(uint vertexID : SV_VertexID)
 float4 PixelShaderSSAO(Attribute input) : SV_TARGET
 {
     float3 normal = normalize(NormalBuffer.SampleLevel(Point_Sampler, input.uv, 0.0f).xyz * 2.0f - 1.0f);
-    float linearDepth = DepthBuffer.SampleLevel(Point_Sampler, input.uv, 0.0f);
-    float3 noise = NoiseBuffer.SampleLevel(Point_Sampler, input.uv, 0.0f);
-    float3 viewPosition = input.viewPosition;
+    float ndcDepth = DepthBuffer.SampleLevel(Point_Sampler, input.uv, 0.0f);
+    float viewDepthA = DepthNDCSpaceToViewSpace(ndcDepth);
     
-    //return float4(1.0f, 1.0f, 1.0f, 1.0f);
+    //视口空间下
+    float3 viewPositionA = (viewDepthA / input.viewPosition.z) * input.viewPosition;
+    
+    //环境光方向[0, 1]
+    float3 ambientLightDirection = NoiseBuffer.SampleLevel(Point_Sampler, input.uv, 0.0f);
+    ambientLightDirection = ambientLightDirection * 2.0f - 1.0f;
+    
+    float occlusionValue = 0.f;
+    for (int i = 0; i < SAMPLER_VOLUME_NUM; ++i)
+    {
+        float3 ambientLightReflect = reflect(SampleVolumeBuffer[i].xyz, ambientLightDirection);
+        
+        float signValue = sign(dot(ambientLightReflect, normal));
+        
+        float3 viewPositionB = viewPositionA + ambientLightReflect * OcclusionRadius * signValue;
+        
+        float4 texProjectionPositionC = mul(float4(viewPositionB, 1.0f), TexprojectionMatrix);
+        texProjectionPositionC /= texProjectionPositionC.w;
+        float ndcDepthC = DepthBuffer.SampleLevel(Point_Sampler, texProjectionPositionC.xy * 0.5f + 0.5f, 0.0f);
+        float viewDepthC = DepthNDCSpaceToViewSpace(ndcDepthC);
+        float3 viewPositionC = (viewDepthC / viewPositionB.z) * viewPositionB;
+
+        float depthDistance = viewPositionA.z - viewPositionC.z;
+        
+        float NoAO = saturate(dot(normal, viewPositionC - viewPositionA));
+        
+        occlusionValue += NoAO * OcclusionFunction(depthDistance);
+    }
+    
+    float accessibility = 1.0f - occlusionValue / SAMPLER_VOLUME_NUM;
+    
+    return float4(accessibility.xxx, 1.0f);
     //return float4(normal, 1.0f);
     //return float4(linearDepth.xxx, 1.0f);
-    return float4(noise, 1.0f);
+    //return float4(noise, 1.0f);
 }
