@@ -37,6 +37,20 @@ void FStaticSamplerObject::BuildStaticSample()
             D3D12_STATIC_BORDER_COLOR_OPAQUE_WHITE
         )
     );
+    //Depth
+    samplerDescs.push_back(
+        CD3DX12_STATIC_SAMPLER_DESC(
+            3,
+            D3D12_FILTER_COMPARISON_MIN_MAG_LINEAR_MIP_POINT,
+            D3D12_TEXTURE_ADDRESS_MODE_BORDER,
+            D3D12_TEXTURE_ADDRESS_MODE_BORDER,
+            D3D12_TEXTURE_ADDRESS_MODE_BORDER,
+            0,
+            0,
+            D3D12_COMPARISON_FUNC_LESS_EQUAL,
+            D3D12_STATIC_BORDER_COLOR_OPAQUE_BLACK
+        )
+    );
 }
 
 CD3DX12_STATIC_SAMPLER_DESC* FStaticSamplerObject::GetData()

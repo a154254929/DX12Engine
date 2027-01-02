@@ -172,8 +172,7 @@ void FScreenSpaceAmbientOcclusion::BuildSSAOConstantBuffer()
 {
     ssaoConstantBufferView.CreateConstant(
         sizeof(FSSAOConstantBuffer),
-        1,
-        0
+        1
     );
 }
 
@@ -183,10 +182,15 @@ void FScreenSpaceAmbientOcclusion::SSAOSaveToSSAOBuffer()
     //     9,
     //     normalBuffer.GetRenderTarget()->GetGPUSRVOffset()
     // );
-    //
+    
+    // GetGraphicsCommandList()->SetGraphicsRootDescriptorTable(
+    //     9,
+    //     depthBufferRenderTarget->GetGPUSRVOffset()
+    // );
+    
     GetGraphicsCommandList()->SetGraphicsRootDescriptorTable(
         9,
-        depthBufferRenderTarget->GetGPUSRVOffset()
+        ambientBuffer.GetRenderTarget()->GetGPUSRVOffset()
     );
 }
 

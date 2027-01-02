@@ -19,24 +19,18 @@ void FSSAORenderLayer::Draw(float deltaTime)
 
 void FSSAORenderLayer::BuildShader()
 {
-    std::vector<ShaderType::FShaderMacro> shaderMacros;
-    BuildShaderMacro(shaderMacros);
-    
-    std::vector<D3D_SHADER_MACRO> d3DShaderMacro;
-    ShaderType::ToD3DShaderMacro(shaderMacros, d3DShaderMacro);
-    
     std:: wstring shaderPath = BuildShadersPaths(L"SSAO");
     vertexShader.BuildShaders(
         shaderPath,
         "VertexShaderSSAO",
         "vs_5_1",
-        d3DShaderMacro.data()
+        NULL
     );
     pixelShader.BuildShaders(
         shaderPath,
         "PixelShaderSSAO",
         "ps_5_1",
-        d3DShaderMacro.data()
+        NULL
     );
     directXPipelineState->BindShader(vertexShader, pixelShader);
 
