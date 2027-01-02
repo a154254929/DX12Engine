@@ -19,7 +19,7 @@ void FSSAORenderLayer::Draw(float deltaTime)
 
 void FSSAORenderLayer::BuildShader()
 {
-    std:: wstring shaderPath = BuildShadersPaths(L"SSAO");
+    std:: wstring shaderPath = BuildShadersPaths(L"AO\\SSAO");
     vertexShader.BuildShaders(
         shaderPath,
         "VertexShaderSSAO",
