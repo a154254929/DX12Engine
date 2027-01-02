@@ -9,5 +9,10 @@ struct FSSAOConstantBuffer
     XMFLOAT4X4 inverseProjectionMatrix;
     XMFLOAT4X4 texprojectionMatrix;
     
+    float occlusionRadius;
+    float occlusionStart;
+    float occlusionEnd;
+    float obscurationThreshold;
+    
     XMFLOAT4 sampleVolumeBuffer[14];
 };

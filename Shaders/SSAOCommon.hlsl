@@ -17,5 +17,10 @@ cbuffer CBufferSSAOView : register(b0)
     float4x4 InverseProjectionMatrix;
     float4x4 TexprojectionMatrix;
     
+    float OcclusionRadius;
+    float OcclusionStart;
+    float OcclusionEnd;
+    float ObscurationThreshold;
+    
     float4 SampleVolumeBuffer[SAMPLER_VOLUME_NUM];
 }

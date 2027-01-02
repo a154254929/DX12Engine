@@ -7,4 +7,8 @@ FSSAOConstantBuffer::FSSAOConstantBuffer()
     , inverseProjectionMatrix(EngineMath::IdentityMatrix4x4())
     , texprojectionMatrix(EngineMath::IdentityMatrix4x4())
 {
+    occlusionRadius = .5f;
+    occlusionStart = .2f;
+    occlusionEnd = 1.f;
+    obscurationThreshold = 0.05f;
 }
