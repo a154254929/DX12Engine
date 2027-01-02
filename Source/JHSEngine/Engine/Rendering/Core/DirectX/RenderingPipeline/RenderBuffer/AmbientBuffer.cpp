@@ -94,7 +94,8 @@ void FAmbientBuffer::BuildDescriptors()
         + 1                                         //shadowCubeMap
         + 1                                         //UI
         + 1                                         //NormalBuffer
-        + 1;                                        //Depth
+        + 1                                         //Depth
+        + 1;                                        //Noise
     
     renderTarget->GetCPUSRVOffset() = CD3DX12_CPU_DESCRIPTOR_HANDLE(
         cpuRTVDesAddr,

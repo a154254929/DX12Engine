@@ -21,6 +21,8 @@ void FScreenSpaceAmbientOcclusion::Init(
 {
     normalBuffer.Init(inGeometryMap, inDirectXPipelineState, inRenderLayerManager);
     ambientBuffer.Init(inGeometryMap, inDirectXPipelineState, inRenderLayerManager);
+    noiseBuffer.Init(inGeometryMap, inDirectXPipelineState, inRenderLayerManager);
+    
     renderLayerManager = inRenderLayerManager;
     geometryMap = inGeometryMap;
 }
@@ -29,12 +31,14 @@ void FScreenSpaceAmbientOcclusion::Init(int inWidth, int inHeight)
 {
     normalBuffer.Init(inWidth, inHeight);
     ambientBuffer.Init(inWidth, inHeight);
+    noiseBuffer.Init(inWidth, inHeight);
 }
 
 void FScreenSpaceAmbientOcclusion::Draw(float deltaTime)
 {
     normalBuffer.Draw(deltaTime);
     ambientBuffer.Draw(deltaTime);
+    noiseBuffer.Draw(deltaTime);
     
     ssaoRootSignature.PreDraw(deltaTime);
     
@@ -81,6 +85,13 @@ void FScreenSpaceAmbientOcclusion::Draw(float deltaTime)
         
         //Depth
         GetGraphicsCommandList()->SetGraphicsRootDescriptorTable(2, depthBufferRenderTarget->GetGPUSRVOffset());
+        
+        //Noise
+        if (std::shared_ptr<FRenderTarget> noiseRenderTarget = noiseBuffer.GetRenderTarget())
+        {
+            GetGraphicsCommandList()->SetGraphicsRootDescriptorTable(3, noiseRenderTarget->GetGPUSRVOffset());
+        }
+        
         renderLayerManager->Draw(EMeshRenderLayerType::RENDERLAYER_SSAO, deltaTime);
         
         //指向那个资源 转换其状态
@@ -97,6 +108,7 @@ void FScreenSpaceAmbientOcclusion::UpdateCalculations(float deltaTime, const FVi
 {
     normalBuffer.UpdateCalculations(deltaTime, inViewportInfo);
     ambientBuffer.UpdateCalculations(deltaTime, inViewportInfo);
+    noiseBuffer.UpdateCalculations(deltaTime, inViewportInfo);
     
     UpdateSSAOConstantBuffer(deltaTime, inViewportInfo);
 }
@@ -140,6 +152,11 @@ void FScreenSpaceAmbientOcclusion::BuildDescriptors()
     ambientBuffer.BuildRenderTargetRTV();
     ambientBuffer.BuildSRVDescriptors();
     ambientBuffer.BuildRTVDescriptors();
+    
+    noiseBuffer.BuildDescriptors();
+    noiseBuffer.BuildRenderTargetRTV();
+    noiseBuffer.BuildSRVDescriptors();
+    noiseBuffer.BuildRTVDescriptors();
 }
 
 void FScreenSpaceAmbientOcclusion::Build()

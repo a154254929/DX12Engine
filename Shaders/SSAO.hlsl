@@ -34,9 +34,11 @@ float4 PixelShaderSSAO(Attribute input) : SV_TARGET
 {
     float3 normal = normalize(NormalBuffer.SampleLevel(Point_Sampler, input.uv, 0.0f).xyz * 2.0f - 1.0f);
     float linearDepth = DepthBuffer.SampleLevel(Point_Sampler, input.uv, 0.0f);
+    float3 noise = NoiseBuffer.SampleLevel(Point_Sampler, input.uv, 0.0f);
     float3 viewPosition = input.viewPosition;
     
     //return float4(1.0f, 1.0f, 1.0f, 1.0f);
     //return float4(normal, 1.0f);
-    return float4(linearDepth.xxx, 1.0f);
+    //return float4(linearDepth.xxx, 1.0f);
+    return float4(noise, 1.0f);
 }

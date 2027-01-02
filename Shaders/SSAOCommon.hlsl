@@ -9,6 +9,7 @@ SamplerState Depth_Sampler : register(s3);
 
 Texture2D NormalBuffer : register(t0);
 Texture2D DepthBuffer : register(t1);
+Texture2D NoiseBuffer : register(t2);
 
 cbuffer CBufferSSAOView : register(b0)
 {

@@ -4,6 +4,7 @@
 #include "../../RootSignature/SSAODirectXRootSignature.h"
 #include "../../ConstantBuffer/ConstantBufferView.h"
 #include "../../RenderBuffer/SampleVolumeBuffer.h"
+#include "../../RenderBuffer/NoiseBuffer.h"
 
 class FRenderLayer;
 
@@ -44,6 +45,7 @@ protected:
     FNormalBuffer normalBuffer;
     FAmbientBuffer ambientBuffer;
     FSampleVolumeBuffer sampleVolumeBuffer;
+    FNoiseBuffer noiseBuffer;
     
     FConstantBufferView ssaoConstantBufferView;
     

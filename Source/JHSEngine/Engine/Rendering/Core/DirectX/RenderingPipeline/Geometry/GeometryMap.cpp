@@ -382,6 +382,7 @@ void FGeometryMap::BuildDescriptorHeap()
         + 1                                         //UI
         + 1                                         //NormalBuffer
         + 1                                         //Depth
+        + 1                                         //Noise
         + 1                                         //SSAO
     );
 }
