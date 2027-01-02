@@ -2,7 +2,8 @@
 #include "../../RenderBuffer/NormalBuffer.h"
 #include "../../RenderBuffer/AmbientBuffer.h"
 #include "../../RootSignature/SSAODirectXRootSignature.h"
-#include "Engine/Rendering/Core/DirectX/RenderingPipeline/ConstantBuffer/ConstantBufferView.h"
+#include "../../ConstantBuffer/ConstantBufferView.h"
+#include "../../RenderBuffer/SampleVolumeBuffer.h"
 
 class FRenderLayer;
 
@@ -42,10 +43,11 @@ protected:
     FSSAODirectXRootSignature ssaoRootSignature;
     FNormalBuffer normalBuffer;
     FAmbientBuffer ambientBuffer;
-    FGeometryMap* geometryMap;                          //几何Map
+    FSampleVolumeBuffer sampleVolumeBuffer;
     
     FConstantBufferView ssaoConstantBufferView;
     
 protected:
     FRenderLayerManager* renderLayerManager;
+    FGeometryMap* geometryMap;                          //几何Map
 };

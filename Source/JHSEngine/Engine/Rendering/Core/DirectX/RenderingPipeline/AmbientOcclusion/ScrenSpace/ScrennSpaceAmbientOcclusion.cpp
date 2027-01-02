@@ -121,6 +121,8 @@ void FScreenSpaceAmbientOcclusion::UpdateSSAOConstantBuffer(float deltaTime, con
     XMMATRIX texProjectionMatrix = XMMatrixMultiply(projectMatrixRTX, halfLambertMatrix);
     XMStoreFloat4x4(&ssaoConstantBuffer.texprojectionMatrix, XMMatrixTranspose(texProjectionMatrix));
     
+    sampleVolumeBuffer.Update(ssaoConstantBuffer.sampleVolumeBuffer);
+    
     ssaoConstantBufferView.Update(0, &ssaoConstantBuffer);
 }
 

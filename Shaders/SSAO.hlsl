@@ -1,18 +1,4 @@
-
-SamplerState Point_Sampler : register(s0);
-SamplerState Anisotropic_Sampler : register(s1);
-SamplerComparisonState Shadow_Sampler : register(s2);
-SamplerState Depth_Sampler : register(s3);
-
-Texture2D NormalBuffer : register(t0);
-Texture2D DepthBuffer : register(t1);
-
-cbuffer CBufferSSAOView : register(b0)
-{
-    float4x4 ProjectionMatrix;
-    float4x4 InverseProjectionMatrix;
-    float4x4 TexprojectionMatrix;
-}
+#include "SSAOCommon.hlsl"
 
 static const float2 textureCoordinatex[6] = {
     float2(0.0f, 1.0f),
