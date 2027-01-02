@@ -1,6 +1,7 @@
 ﻿#include "RenderingPipeline.h"
 
 #include "../../../../Component/Mesh/Core/MeshComponentType.h"
+#include "../../../../Config/EngineRenderConfig.h"
 
 FRenderingPipeline::FRenderingPipeline()
 {
@@ -66,7 +67,7 @@ void FRenderingPipeline::BuildPipeline()
         &renderLayerManager
     );
     
-    ssao.Init(256, 256);
+    ssao.Init(FEngineRenderConfig::GetRenderConfig()->ScreenWidth, FEngineRenderConfig::GetRenderConfig()->ScreenHeight);
     
     geometryMap.dynamicShadowMap.Init(
         &geometryMap,

@@ -30,7 +30,7 @@ void FScreenSpaceAmbientOcclusion::Init(
 void FScreenSpaceAmbientOcclusion::Init(int inWidth, int inHeight)
 {
     normalBuffer.Init(inWidth, inHeight);
-    ambientBuffer.Init(inWidth, inHeight);
+    ambientBuffer.Init(inWidth / 2.f, inHeight / 2.f);
     noiseBuffer.Init(inWidth, inHeight);
 }
 
