@@ -3,8 +3,10 @@
 #include "SSAOType.h"
 #include "Engine/Component/Mesh/Core/MeshComponentType.h"
 #include "Engine/Core/Viewport/ViewportInfo.h"
-#include "Engine/Rendering/Core/DirectX/RenderingPipeline/RenderLayer/RenderLayerManager.h"
+#include "../../RenderLayer/RenderLayerManager.h"
 #include "../../RenderTarget/BufferRenderTarget.h"
+#include "../../RenderBuffer/DepthBuffer.h"
+#include "../../Geometry/GeometryMap.h"
 
 FScreenSpaceAmbientOcclusion::FScreenSpaceAmbientOcclusion()
 {
@@ -20,6 +22,7 @@ void FScreenSpaceAmbientOcclusion::Init(
     normalBuffer.Init(inGeometryMap, inDirectXPipelineState, inRenderLayerManager);
     ambientBuffer.Init(inGeometryMap, inDirectXPipelineState, inRenderLayerManager);
     renderLayerManager = inRenderLayerManager;
+    geometryMap = inGeometryMap;
 }
 
 void FScreenSpaceAmbientOcclusion::Init(int inWidth, int inHeight)
@@ -75,6 +78,9 @@ void FScreenSpaceAmbientOcclusion::Draw(float deltaTime)
         {
             GetGraphicsCommandList()->SetGraphicsRootDescriptorTable(1, normalRenderTarget->GetGPUSRVOffset());
         }
+        
+        //Depth
+        GetGraphicsCommandList()->SetGraphicsRootDescriptorTable(2, depthBufferRenderTarget->GetGPUSRVOffset());
         renderLayerManager->Draw(EMeshRenderLayerType::RENDERLAYER_SSAO, deltaTime);
         
         //指向那个资源 转换其状态
@@ -120,6 +126,9 @@ void FScreenSpaceAmbientOcclusion::UpdateSSAOConstantBuffer(float deltaTime, con
 
 void FScreenSpaceAmbientOcclusion::BuildDescriptors()
 {
+    //保证CPU GPU SRV
+    BuildDepthBuffer();
+    
     normalBuffer.BuildDescriptors();
     normalBuffer.BuildRenderTargetRTV();
     normalBuffer.BuildSRVDescriptors();
@@ -170,8 +179,41 @@ void FScreenSpaceAmbientOcclusion::BuildSSAOConstantBuffer()
 
 void FScreenSpaceAmbientOcclusion::SSAOSaveToSSAOBuffer()
 {
+    // GetGraphicsCommandList()->SetGraphicsRootDescriptorTable(
+    //     9,
+    //     normalBuffer.GetRenderTarget()->GetGPUSRVOffset()
+    // );
+    //
     GetGraphicsCommandList()->SetGraphicsRootDescriptorTable(
         9,
-        normalBuffer.GetRenderTarget()->GetGPUSRVOffset()
+        depthBufferRenderTarget->GetGPUSRVOffset()
+    );
+}
+
+void FScreenSpaceAmbientOcclusion::BuildDepthBuffer()
+{
+    UINT cpuSRVDescriptorSize = GetDescriptorHandleIncrementSizeByCBV_SRV_UAV();
+    
+    auto cpuSRVDesHeapStart = geometryMap->GetHeap()->GetCPUDescriptorHandleForHeapStart();
+    auto gpuSRVDesHeapStart = geometryMap->GetHeap()->GetGPUDescriptorHandleForHeapStart();
+        
+    int offset = geometryMap->GetDrawTexture2DResourcesNumber()  //Texture2D
+        + geometryMap->GetDrawTextureCubemapResourcesNumber()    //静态Cubemap
+        + 1                                                      //动态Cubmap
+        + geometryMap->GetDrawShadowMapResourcesNumber()         //shadowmap
+        + 1                                         //shadowCubeMap
+        + 1                                         //UI
+        + 1;                                        //NormalBuffer
+    
+    DepthBuffer::BuildDepthBufferDescriptors(
+        cpuSRVDesHeapStart,
+        gpuSRVDesHeapStart,
+        cpuSRVDescriptorSize,
+        offset
+    );
+    
+    DepthBuffer::CreateDepthBufferSRV(
+        GetD3dDevice().Get(),
+        GetDepthStencilBuffer()
     );
 }

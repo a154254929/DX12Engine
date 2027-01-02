@@ -3,7 +3,8 @@ SamplerState Point_Sampler : register(s0);
 SamplerState Anisotropic_Sampler : register(s1);
 SamplerComparisonState Shadow_Sampler : register(s2);
 
-Texture2D NormalBuffer : register(t1);
+Texture2D NormalBuffer : register(t0);
+Texture2D DepthBuffer : register(t1);
 
 cbuffer CBufferSSAOView : register(b0)
 {

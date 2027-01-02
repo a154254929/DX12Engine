@@ -93,7 +93,8 @@ void FAmbientBuffer::BuildDescriptors()
         + geometryMap->GetDrawShadowMapResourcesNumber()         //shadowmap
         + 1                                         //shadowCubeMap
         + 1                                         //UI
-        + 1;                                        //NormalBuffer
+        + 1                                         //NormalBuffer
+        + 1;                                        //Depth
     
     renderTarget->GetCPUSRVOffset() = CD3DX12_CPU_DESCRIPTOR_HANDLE(
         cpuRTVDesAddr,
@@ -115,7 +116,7 @@ void FAmbientBuffer::BuildRenderTargetRTV()
     int offset = FEngineRenderConfig::GetRenderConfig()->SwapChainCount //交换链
                 + 6 //实时cubemap
                 + 6 //ShadowCubemap
-                + 1; //NormalBuffer
+                + 1;//NormalBuffer
     if (FBufferRenderTarget* bufferRenderTarget = dynamic_cast<FBufferRenderTarget*>(renderTarget.get()))
     {
         bufferRenderTarget->GetCPURenderTargetView() = CD3DX12_CPU_DESCRIPTOR_HANDLE(rtvDesHeapStart, offset, rtvDescriptorSize);

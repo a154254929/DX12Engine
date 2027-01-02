@@ -36,10 +36,13 @@ public:
     void BuildSSAOConstantBuffer();
     
     void SSAOSaveToSSAOBuffer();
+    
+    void BuildDepthBuffer();
 protected:
     FSSAODirectXRootSignature ssaoRootSignature;
     FNormalBuffer normalBuffer;
     FAmbientBuffer ambientBuffer;
+    FGeometryMap* geometryMap;                          //几何Map
     
     FConstantBufferView ssaoConstantBufferView;
     

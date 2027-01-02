@@ -42,6 +42,7 @@ public:
     UINT64 GetCurrentFenceIndex() const;
     HWND GetMainWindowsHandle() const;
     
+    ID3D12Resource* GetDepthStencilBuffer();
 protected:
     FRenderingPipeline* GetRenderingPipeline() const;
     FRenderLayerManager* GetRenderingLayerManager() const;
@@ -83,6 +84,8 @@ public:
 
     UINT64 GetCurrentFenceIndex() const;
     HWND GetMainWindowsHandle() const;
+    
+    ID3D12Resource* GetDepthStencilBuffer();
 protected:
     FRenderingPipeline* GetRenderingPipeline() const;
     FRenderLayerManager* GetRenderingLayerManager() const;
